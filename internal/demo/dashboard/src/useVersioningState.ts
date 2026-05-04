@@ -43,14 +43,11 @@ function refreshVersions(
       : { ...info, droppedAt: info.droppedAt ?? now }
   }
 
-  // Admit new versions only when active/ramping. A version must have been seen
-  // as active before it can transition to draining/inactive in our state, which
-  // also prevents re-adding previously evicted noise versions on every poll.
+  // Admit new versions from the API regardless of status. New versions can
+  // appear as inactive before they receive traffic, and must be rendered.
   for (const [v, info] of Object.entries(apiVersions)) {
     if (v in next) continue
-    if (info.status === 'active' || info.status === 'ramping') {
-      next[v] = { ...info, total: incomingTotals[v] ?? 0 }
-    }
+    next[v] = { ...info, total: incomingTotals[v] ?? 0 }
   }
 
   return next
