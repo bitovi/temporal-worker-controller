@@ -43,13 +43,12 @@ function refreshVersions(
       : { ...info, droppedAt: info.droppedAt ?? now }
   }
 
-  // Admit new versions — active/ramping always; draining/inactive only under the cap
-  // (prevents re-adding previously evicted noise versions on every poll)
+  // Admit new versions only when active/ramping. A version must have been seen
+  // as active before it can transition to draining/inactive in our state, which
+  // also prevents re-adding previously evicted noise versions on every poll.
   for (const [v, info] of Object.entries(apiVersions)) {
     if (v in next) continue
     if (info.status === 'active' || info.status === 'ramping') {
-      next[v] = { ...info, total: incomingTotals[v] ?? 0 }
-    } else if (Object.keys(next).length < MAX_VERSIONS) {
       next[v] = { ...info, total: incomingTotals[v] ?? 0 }
     }
   }

@@ -229,6 +229,9 @@ export function drawDots(dots: Dot[], layout: DiagramLayout, now: number): DrawF
       const t = (now - dot.startTime) / TRAVEL_DURATION;
       if (t < 0 || t > 1) continue;
 
+      const node = layout.versionNodes.find((n) => n.key === dot.version);
+      if (!node || node.status === "draining") continue;
+
       const path = buildDotPath(layout, dot.version);
       if (!path) continue;
 
