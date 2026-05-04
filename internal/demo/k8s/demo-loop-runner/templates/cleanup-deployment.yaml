@@ -51,6 +51,10 @@ spec:
                   key: {{ .Values.temporal.apiKey.secretKey }}
             - name: WORKER_DEPLOYMENT_NAME
               value: {{ .Values.temporal.workerDeployment | quote }}
+            - name: AWS_REGION
+              value: {{ .Values.aws.region | quote }}
+            - name: ECR_REPO
+              value: {{ .Values.release.ecrRepo | quote }}
           resources:
             requests:
               cpu: 50m
