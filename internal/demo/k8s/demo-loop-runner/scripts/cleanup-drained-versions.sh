@@ -16,6 +16,8 @@ set -eu
 
 NAMESPACE="${NAMESPACE:-default}"
 RELEASE_NAME="${RELEASE_NAME:-helloworld}"
+AWS_REGION="${AWS_REGION:-us-east-2}"
+ECR_REPO="${ECR_REPO:-}"
 WORKER_DEPLOYMENT_NAME="${WORKER_DEPLOYMENT_NAME:-default/${RELEASE_NAME}}"
 MANAGER_IDENTITY="${MANAGER_IDENTITY:-temporal-worker-controller/temporal-system}"
 TIMESTAMP=$(date -u +'%Y-%m-%dT%H:%M:%SZ')
@@ -121,6 +123,16 @@ for BUILD_ID in $ALL_VERSIONS; do
     --api-key "$TEMPORAL_API_KEY" \
     --tls 2>&1; then
     DELETED=$((DELETED + 1))
+    # Delete the corresponding ECR image tag now that the version is fully cleaned up
+    if [ -n "$ECR_REPO" ]; then
+      REPO_NAME=$(echo "$ECR_REPO" | cut -d/ -f2-)
+      aws ecr batch-delete-image \
+        --region "$AWS_REGION" \
+        --repository-name "$REPO_NAME" \
+        --image-ids "imageTag=$BUILD_ID" >/dev/null 2>&1 && \
+        echo "[$TIMESTAMP] Deleted ECR tag $BUILD_ID" || \
+        echo "[$TIMESTAMP] Warning: could not delete ECR tag $BUILD_ID (may not exist)"
+    fi
   else
     FAILED=$((FAILED + 1))
   fi
